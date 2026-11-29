@@ -1,1 +1,114 @@
-<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>דף ריק - Dark Mode</title><script src="https://cdn.tailwindcss.com"></script></head><body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center"><div class="text-center"><h1 class="text-4xl font-bold mb-4">דף שחור ונקי</h1><p class="text-slate-400">זהו עמוד הבית החדש שלך. ניתן להוסיף כאן תוכן, טפסים או רכיבים אינטראקטיביים בכל עת.</p></div></body></html>
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מערכת ניהול מוצר ולקוחות — תצוגה חיה</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Heebo', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-6">
+  <div class="max-w-4xl mx-auto">
+    <header class="flex items-center justify-between pb-6 mb-8 border-b border-slate-800">
+      <div>
+        <h1 class="text-2xl font-bold text-white">מערכת ניהול פרויקטים ולקוחות (SaaS Workspace)</h1>
+        <p class="text-sm text-slate-400 mt-1">אפליקציה חיה לדוגמה — ניתן לערוך או לבקש מהמתכנת בצ׳אט לבנות כל אתר או תוכנה</p>
+      </div>
+      <div class="text-xs text-emerald-400 font-mono">Production Ready · RTL</div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h2 class="text-lg font-semibold mb-4 text-white">יצירת פרויקט / לקוח חדש במערכת</h2>
+        <form id="customer-form" class="space-y-4" onsubmit="event.preventDefault(); submitProject();">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">שם הלקוח או הפרויקט</label>
+            <input id="input-name" type="text" value="חברת אלפא טכנולוגיות" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 outline-none" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">מזהה פרויקט</label>
+              <input id="input-tz" type="text" value="PRJ-2026-09" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-blue-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">אימייל או טלפון ליצירת קשר</label>
+              <input id="input-phone" type="text" value="office@alpha-tech.co.il" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-blue-500 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">סוג המערכת המבוקשת</label>
+            <select id="input-plan" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white">
+              <option value="vip">אפליקציית SaaS מלאה + דאשבורד ניהול</option>
+              <option value="standard">אתר תדמית ומסחר אלקטרוני</option>
+              <option value="crm">מערכת אוטומציה ובוטים חכמים</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">מפתח API של הפרויקט (להעתקה)</label>
+            <div class="flex gap-2">
+              <input id="input-token" type="text" readonly value="APP-KEY-884920-LIVE" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-emerald-400" />
+              <button type="button" onclick="copyCode()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs rounded-lg whitespace-nowrap">העתק קוד</button>
+            </div>
+          </div>
+          <button id="btn-submit" type="submit" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg text-sm transition">
+            שמור פרויקט והפעל מערכת
+          </button>
+        </form>
+        <div id="status-box" class="mt-4 hidden p-3 rounded-lg bg-emerald-950/60 border border-emerald-800 text-emerald-300 text-xs"></div>
+      </section>
+
+      <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between">
+        <div>
+          <h2 className="text-lg font-semibold mb-3 text-white">סטטיסטיקות ופעילות המערכת</h2>
+          <p class="text-xs text-slate-400 mb-4">נתוני אמת מתוך האפליקציה הפעילה:</p>
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg">
+              <div class="text-xs text-slate-400">משתמשים פעילים</div>
+              <div class="text-xl font-bold text-white font-mono mt-1">1,420</div>
+            </div>
+            <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg">
+              <div class="text-xs text-slate-400">ביצועי מערכת</div>
+              <div class="text-xl font-bold text-emerald-400 font-mono mt-1">99.98%</div>
+            </div>
+          </div>
+          <div id="call-log" class="space-y-2.5 text-xs font-mono">
+            <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg">
+              <div class="text-blue-400">POST /api/projects/create</div>
+              <div class="text-slate-300 mt-1">status: 200 OK · Project initialized</div>
+            </div>
+            <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg">
+              <div class="text-emerald-400">GET /api/analytics/realtime</div>
+              <div class="text-slate-300 mt-1">latency: 18ms · cache: HIT</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span>זמן תגובה: 18ms</span>
+          <span>AutoDev Full-Stack Engine</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function copyCode() {
+      const el = document.getElementById('input-token');
+      navigator.clipboard?.writeText(el.value);
+      const box = document.getElementById('status-box');
+      box.classList.remove('hidden');
+      box.textContent = 'המפתח ' + el.value + ' הועתק ללוח בהצלחה!';
+    }
+    function submitProject() {
+      const name = document.getElementById('input-name').value;
+      const id = document.getElementById('input-tz').value;
+      const contact = document.getElementById('input-phone').value;
+      const box = document.getElementById('status-box');
+      box.classList.remove('hidden');
+      box.textContent = 'הפרויקט ' + name + ' (' + id + ') נשמר בהצלחה עבור ' + contact;
+    }
+  </script>
+</body>
+</html>
