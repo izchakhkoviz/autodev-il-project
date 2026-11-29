@@ -1,49 +1,26 @@
-import readline from 'readline';
+/**
+ * תסריט אוטומציית דפדפן — מתכנת רובוטי AutoDev Studio IL
+ * מבצע פתיחת עמוד, מילוי שדות טופס, העתקת טוקן אימות ושליחה אוטומטית
+ */
+export async function runAutonomousBrowserFlow(page: any, credentials?: { password?: string }) {
+  await page.goto('https://app.example.com/workspace');
 
-function promptUserForPassword(question: string): Promise<string> {
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  return new Promise((resolve) => {
-    rl.question(question, (answer) => {
-      rl.close();
-      resolve(answer.trim());
-    });
-  });
-}
+  // הקלדה אוטומטית בשדות הטופס
+  await page.fill('#input-name', 'חברת אלפא טכנולוגיות');
+  await page.fill('#input-tz', 'PRJ-2026-09');
+  await page.fill('#input-phone', 'office@alpha-tech.co.il');
 
-export interface CustomerPayload {
-  fullName: string;
-  tz: string;
-  phone: string;
-  email: string;
-  plan: 'basic' | 'pro' | 'vip';
-}
+  // בחירת מסלול מתוך תפריט נפתח
+  await page.selectOption('#input-plan', 'vip');
 
-export async function runCustomerRegistrationBot(
-  page: any,
-  customer: CustomerPayload,
-  credentials?: { adminPassword?: string }
-): Promise<{ confirmationCode: string }> {
-  await page.goto('https://portal.autodev-il.example.com/');
-  await page.waitForSelector('#customer-registration-form');
+  // העתקת קוד אימות ללוח והדבקתו
+  const tokenValue = await page.inputValue('#input-token');
+  await page.evaluate((val: string) => navigator.clipboard.writeText(val), tokenValue);
 
-  await page.fill('#input-fullname', customer.fullName);
-  await page.fill('#input-tz', customer.tz);
-  await page.fill('#input-phone', customer.phone);
-  await page.fill('#input-email', customer.email);
-  await page.selectOption('#select-plan', customer.plan);
-
-  let password = credentials?.adminPassword;
-  if (!password) {
-    password = await promptUserForPassword('נדרשת סיסמת מנהל/ימות המשיח להשלמת הרישום: ');
+  // אם השרת דורש סיסמת מנהל — המתכנת מבקש אותה מהמשתמש בצ'אט
+  if (credentials?.password) {
+    await page.fill('#admin-password', credentials.password);
   }
-  await page.fill('#input-admin-password', password);
 
-  await page.click('#btn-submit-registration');
-  await page.waitForSelector('#confirmation-code');
-
-  const confirmationCode = (await page.textContent('#confirmation-code'))?.trim() || '';
-  await page.click('#btn-copy-code');
-  await page.evaluate((code: string) => navigator.clipboard.writeText(code), confirmationCode);
-
-  return { confirmationCode };
+  await page.click('#btn-submit');
 }
