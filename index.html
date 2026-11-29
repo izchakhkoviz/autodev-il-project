@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoDev Studio IL — מערכת אוטומציית דפדפן ורישום לקוחות</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Heebo', sans-serif; }
+    .robot-highlight { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.75); border-color: #3b82f6 !important; transition: all 0.2s ease; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-medium mb-2">
+          <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+          סוכן אוטומציית דפדפן + סנכרון ימות המשיח פעיל
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-white">פורטל רישום לקוחות ואוטומציית דפדפן</h1>
+        <p class="text-sm text-slate-400 mt-1">הפעלת רובוט דפדפן למילוי טפסים, בחירת מסלול, אימות סיסמה והעתקת קוד אישור ללוח</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="btn-run-robot" onclick="runRobotSimulation()" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-900/30 transition flex items-center gap-2">
+          <span>🤖</span>
+          <span>הפעל רובוט אוטומציה חי</span>
+        </button>
+        <button onclick="resetForm()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">אפס טופס</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="text-lg font-bold text-white">טופס רישום לקוחות</h2>
+          <span id="robot-status-badge" class="text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-400">ממתין לפעולה</span>
+        </div>
+
+        <form id="customer-registration-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">שם מלא</label>
+              <input id="input-fullname" type="text" required placeholder="ישראל ישראלי" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">תעודת זהות (9 ספרות)</label>
+              <input id="input-tz" type="text" maxlength="9" required placeholder="039482716" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">טלפון נייד (לסנכרון ימות המשיח)</label>
+              <input id="input-phone" type="tel" required placeholder="0527182930" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">דוא&quot;ל</label>
+              <input id="input-email" type="email" required placeholder="client@example.co.il" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">בחירת מסלול שירות</label>
+              <select id="select-plan" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                <option value="basic">מסלול בסיסי — 99 ש&quot;ח לחודש</option>
+                <option value="pro">מסלול עסקי Pro — 199 ש&quot;ח לחודש</option>
+                <option value="vip">מסלול VIP + שלוחת IVR — 349 ש&quot;ח לחודש</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">סיסמת מנהל / אישור מערכת</label>
+              <input id="input-admin-password" type="password" required placeholder="הזן סיסמה בעת בקשה..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center justify-between gap-4">
+            <button id="btn-submit-registration" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shadow-lg shadow-emerald-950/50">
+              אשר רישום והפק קוד אישור
+            </button>
+          </div>
+        </form>
+
+        <div id="confirmation-card" class="hidden mt-6 p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-emerald-400 font-semibold">הלקוח נרשם בהצלחה וסונכרן לשלוחה /1/2!</div>
+              <div class="text-sm text-slate-200 mt-1">קוד אישור: <span id="confirmation-code" class="font-mono font-extrabold text-lg text-white bg-slate-900 px-2.5 py-0.5 rounded-lg border border-slate-700"></span></div>
+            </div>
+            <button id="btn-copy-code" onclick="copyConfirmationCode()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white transition">
+              העתק קוד ללוח
+            </button>
+          </div>
+          <div id="clipboard-toast" class="hidden mt-2 text-xs text-emerald-300">✓ קוד האישור הועתק אוטומטית ללוח!</div>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-5 space-y-6">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <h3 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+            <span>⚡</span>
+            <span>יומן פעולות סוכן הדפדפן</span>
+          </h3>
+          <div id="robot-log" class="space-y-2 max-h-72 overflow-y-auto text-xs font-mono bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-300">
+            <div class="text-slate-500">לחץ על "הפעל רובוט אוטומציה חי" כדי לצפות בסוכן ממלא את הטופס...</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-white">סנכרון שלוחת ימות המשיח (ext.ini)</h3>
+            <span class="text-[11px] font-mono text-emerald-400">type=api</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">לקוחות שנרשמים בטופס יכולים לאמת את קוד האישור או ת&quot;ז בחיוג אוטומטי לשלוחה.</p>
+          <pre class="text-[11px] font-mono bg-slate-950 border border-slate-800 rounded-xl p-3 text-blue-300 overflow-x-auto" dir="ltr">type=api
+api_link=https://api.autodev-il.example.com/api/yemot/ivr-webhook
+api_phone_send=yes
+api_enter_id_send=yes
+say_details=no
+api_error_goto=/9</pre>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="password-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-2 text-amber-400 font-bold text-base">
+        <span>🔐</span>
+        <span>נדרשת סיסמה להמשך האוטומציה</span>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">סוכן הדפדפן הגיע לשדה סיסמת המנהל אך לא סופקה סיסמה מראש. אנא הזן את סיסמת המערכת כדי שהרובוט ישלים את השליחה ויעתיק את קוד האישור:</p>
+      <input id="modal-password-input" type="password" placeholder="הקלד סיסמה (לדוגמה: 123456)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="cancelPasswordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium">ביטול</button>
+        <button onclick="confirmPasswordModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">העבר סיסמה לרובוט</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let passwordResolver = null;
+
+    function appendLog(msg, type = 'info') {
+      const logEl = document.getElementById('robot-log');
+      if (logEl.children.length === 1 && logEl.children[0].classList.contains('text-slate-500')) {
+        logEl.innerHTML = '';
+      }
+      const colors = { info: 'text-sky-300', success: 'text-emerald-400', warn: 'text-amber-400' };
+      const time = new Date().toLocaleTimeString('he-IL');
+      const row = document.createElement('div');
+      row.className = colors[type] || 'text-slate-300';
+      row.textContent = `[${time}] ${msg}`;
+      logEl.appendChild(row);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function typeIntoField(selector, value) {
+      const el = document.querySelector(selector);
+      el.classList.add('robot-highlight');
+      el.focus();
+      el.value = '';
+      for (const ch of value) {
+        el.value += ch;
+        await sleep(35);
+      }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      await sleep(180);
+      el.classList.remove('robot-highlight');
+    }
+
+    function askPasswordFromUser() {
+      return new Promise((resolve) => {
+        passwordResolver = resolve;
+        document.getElementById('modal-password-input').value = '';
+        document.getElementById('password-modal').classList.remove('hidden');
+        document.getElementById('modal-password-input').focus();
+      });
+    }
+
+    function confirmPasswordModal() {
+      const val = document.getElementById('modal-password-input').value.trim();
+      if (!val) return;
+      document.getElementById('password-modal').classList.add('hidden');
+      if (passwordResolver) passwordResolver(val);
+      passwordResolver = null;
+    }
+
+    function cancelPasswordModal() {
+      document.getElementById('password-modal').classList.add('hidden');
+      if (passwordResolver) passwordResolver(null);
+      passwordResolver = null;
+    }
+
+    async function copyConfirmationCode() {
+      const code = document.getElementById('confirmation-code').textContent.trim();
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      document.getElementById('clipboard-toast').classList.remove('hidden');
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const plan = document.getElementById('select-plan').value.toUpperCase();
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const code = `IL-${plan}-${rand}`;
+      document.getElementById('confirmation-code').textContent = code;
+      document.getElementById('confirmation-card').classList.remove('hidden');
+      document.getElementById('clipboard-toast').classList.add('hidden');
+      appendLog(`הטופס נשלח! קוד אישור שהונפק: ${code}`, 'success');
+    }
+
+    async function runRobotSimulation() {
+      const badge = document.getElementById('robot-status-badge');
+      badge.textContent = 'הרובוט מריץ אוטומציה...';
+      badge.className = 'text-xs px-3 py-1 rounded-full bg-blue-500/20 text-blue-300';
+
+      appendLog('פתיחת ומיקוד טופס רישום לקוחות (#customer-registration-form)');
+      await typeIntoField('#input-fullname', 'דוד כהן');
+      appendLog('הוקלד שם מלא: דוד כהן');
+      await typeIntoField('#input-tz', '039482716');
+      appendLog('הוקלדה תעודת זהות: 039482716');
+      await typeIntoField('#input-phone', '0527182930');
+      appendLog('הוקלד טלפון נייד: 0527182930');
+      await typeIntoField('#input-email', 'david.cohen@example.co.il');
+      appendLog('הוקלד דוא"ל: david.cohen@example.co.il');
+
+      const selectEl = document.getElementById('select-plan');
+      selectEl.classList.add('robot-highlight');
+      selectEl.value = 'vip';
+      selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      appendLog('נבחר מסלול מתיבת הבחירה: VIP + שלוחת IVR');
+      await sleep(300);
+      selectEl.classList.remove('robot-highlight');
+
+      const passInput = document.getElementById('input-admin-password');
+      if (!passInput.value.trim()) {
+        appendLog('זוהתה דרישת סיסמה — ממתין להזנת סיסמה מהמשתמש...', 'warn');
+        const userPassword = await askPasswordFromUser();
+        if (!userPassword) {
+          appendLog('התהליך הופסק כי לא הוזנה סיסמה.', 'warn');
+          badge.textContent = 'ממתין לסיסמה';
+          return;
+        }
+        await typeIntoField('#input-admin-password', userPassword);
+        appendLog('הסיסמה התקבלה והוזנה אוטומטית לשדה המוגן.');
+      }
+
+      document.getElementById('btn-submit-registration').click();
+      await sleep(250);
+      await copyConfirmationCode();
+      appendLog('קוד האישור הועתק ללוח בהצלחה!', 'success');
+
+      badge.textContent = 'הושלם בהצלחה';
+      badge.className = 'text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
+    }
+
+    function resetForm() {
+      document.getElementById('customer-registration-form').reset();
+      document.getElementById('confirmation-card').classList.add('hidden');
+      document.getElementById('robot-status-badge').textContent = 'ממתין לפעולה';
+      document.getElementById('robot-status-badge').className = 'text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-400';
+      document.getElementById('robot-log').innerHTML = '<div class="text-slate-500">הטופס אופס. מוכן להרצת אוטומציה חדשה.</div>';
+    }
+  </script>
+</body>
+</html>
